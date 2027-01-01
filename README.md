@@ -55,3 +55,10 @@ HTTP API отсутствует. Пример входного JSON для ге�
 TODO — описать свою роль, реализованные компоненты и принятые технические решения.
 
 [Технический обзор проекта](PROJECT_REVIEW.md)
+
+## v4 integration worker
+Start main.py only with BILLING_TEST=yes, internal kafka:9092, one replica and a private persistent /state (0700). Seed docs-v4 offsets at the agreed cutover before startup. The old multi-partition stream is retired and must never be replayed. No HTTP access, untrusted templates, client output paths or fiscal receipts. Only the synthetic template is accepted. Do not mount the legacy generator as a service.
+
+docs.request.v1 accepts docs.request, schema_version 1, UUID event_id and correlation_id, data containing UUID operation_id and template synthetic. The SQLite transaction records the request, private PDF and pending docs.result before offset commit. docs.result.v1 carries only the operation and status plus causation and correlation identifiers. Dedupe downstream by event_id after ambiguous ACK. Stop on malformed requests and inspect the partition before resuming. Never roll back to the mixed topic. Back up the entire private state while stopped.
+
+Run python -m pytest test_documents.py with requirements.txt and WeasyPrint native dependencies. Three tests passed with local PDF generation and mock ACK. Broker integration still required.
