@@ -9,7 +9,7 @@ def start_consuming():
         raise RuntimeError("Integration only")
     os.umask(0o077)
     db = connect("/state/documents.db")
-    cfg = {"bootstrap.servers": "kafka:9092"}
+    cfg = {"bootstrap.servers": os.environ.get("KAFKA_BROKER_URL", "kafka:9092")}
     producer = Producer({**cfg, "enable.idempotence": True, "acks": "all"})
     consumer = Consumer({**cfg, "group.id": "docs-v4", "auto.offset.reset": "error",
                          "enable.auto.commit": False, "enable.auto.offset.store": False})
